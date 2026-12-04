@@ -22,6 +22,7 @@ public class Crates : GameBase
     private Vector2Int location;
     private int level, moves, width, height;
     private bool solved, allDone;
+    private int BestMoves => PlayerPrefs.GetInt($"CircuitCrates.Level{level}.Best", 0);
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     private static void Boot() => new GameObject("Circuit Crates").AddComponent<Crates>();
@@ -100,6 +101,11 @@ public class Crates : GameBase
         location = next; player.transform.position = Position(location); moves++;
         solved = targets.SetEquals(boxes.Keys);
         allDone = solved && level == maps.Length - 1;
+        if (solved && (BestMoves == 0 || moves < BestMoves))
+        {
+            PlayerPrefs.SetInt($"CircuitCrates.Level{level}.Best", moves);
+            PlayerPrefs.Save();
+        }
     }
 
     private void Undo()
@@ -134,6 +140,7 @@ public class Crates : GameBase
     {
         BeginHUD("CIRCUIT CRATES", $"Level  {level + 1}/{maps.Length}    Moves  {moves}");
         GUI.Label(new Rect(30, 132, 430, 28), "WASD / arrows • Z undo • R reset • Enter next", Small);
+        GUI.Label(new Rect(30, 160, 430, 28), BestMoves > 0 ? $"Best: {BestMoves} moves" : "Best: —", Small);
         if (allDone) EndScreen("Circuit complete", "All three puzzles solved.");
         else if (solved)
         {
